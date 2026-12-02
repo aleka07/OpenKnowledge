@@ -141,7 +141,7 @@
     <h2>Три роли: вход, ядро, клиенты</h2>
     <div class="topo">
       <div class="host">
-        <div class="host-title"><span>▣ CONTABO VPS — вход</span><span class="addr">public IP · kb.digitalegiz.kz</span></div>
+        <div class="host-title"><span>▣ CONTABO VPS — вход</span><span class="addr">public IP · kb.example.com</span></div>
         <div class="proc"><div class="port">:443 Caddy</div><div class="desc"><b>TLS-терминатор</b><span>проксирует /mcp на KB-сервер через серверный WireGuard-туннель. Ничего не хранит и не считает. Когда у KB-сервера появится свой public IP — Caddy переедет туда, для команды ничего не изменится.</span></div></div>
       </div>
       <div class="host-link">▼ WireGuard (только между серверами, команда его не видит) ▼</div>
@@ -224,7 +224,7 @@
     <ul class="plain">
       <li><strong>Токены</strong> — таблица api_tokens (hash), выдача — insert, отзыв — update. Без OAuth до внешних пользователей.</li>
       <li><strong>query_log</strong> — каждый вызов: кто, чем, что искал. Аудит + готовый eval-набор из реальных вопросов команды.</li>
-      <li><strong>Подключение</strong> — <code>claude mcp add openknowledge --transport http https://kb.digitalegiz.kz/mcp --header "Authorization: Bearer ..."</code></li>
+      <li><strong>Подключение</strong> — <code>claude mcp add openknowledge --transport http https://kb.example.com/mcp --header "Authorization: Bearer ..."</code></li>
     </ul>
   </div>
 </section>

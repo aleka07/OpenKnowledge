@@ -82,13 +82,13 @@
     <h2>Три машины и облако</h2>
 
     <div class="host">
-      <div class="host-title"><span>▣ NEXTCLOUD — источник команды</span><span class="addr">cloud.tty.kz</span></div>
+      <div class="host-title"><span>▣ NEXTCLOUD — источник команды</span><span class="addr">nextcloud.example.com</span></div>
       <div class="proc"><div class="port">папка «ПЦФ 24-26»</div><div class="desc"><b>Единственная точка входа для команды</b><span>люди кладут файлы как привыкли; сервер забирает сам, писать обратно не может (односторонний rclone по WebDAV, app-password)</span></div></div>
     </div>
     <div class="host-link">▼ rclone sync, каждые 5 минут, только чтение ▼</div>
 
     <div class="host">
-      <div class="host-title"><span>▣ GX10-1 — ядро</span><span class="addr">VPN 10.66.66.16 · LAN 192.168.0.202</span></div>
+      <div class="host-title"><span>▣ CORE-NODE — ядро</span><span class="addr">VPN 192.0.2.16 · LAN 192.0.2.20</span></div>
       <div class="proc"><div class="port">:15432 local</div><div class="desc"><b>Postgres 16 + pgvector (docker)</b><span>evidence, raw_objects, source_objects, ingest_jobs, api_tokens, query_log + view evidence_v; ro-роль okb_ro для SQL-тулзы</span></div></div>
       <div class="proc"><div class="port">:17000</div><div class="desc"><b>MCP-сервер</b><span>streamable HTTP /mcp, Bearer-auth по api_tokens, 6 тулз, каждый вызов в query_log</span></div></div>
       <div class="proc"><div class="port">workers ×3</div><div class="desc"><b>okb-worker@1..3</b><span>разгребают очередь ingest_jobs; атомарный claim (FOR UPDATE SKIP LOCKED + lease 10 мин)</span></div></div>
@@ -98,7 +98,7 @@
     <div class="host-link">▼ HTTP по VPN/LAN ▼</div>
 
     <div class="host">
-      <div class="host-title"><span>▣ GX10-2 — inference</span><span class="addr">10.66.66.15</span></div>
+      <div class="host-title"><span>▣ INFERENCE-NODE — inference</span><span class="addr">192.0.2.15</span></div>
       <div class="proc"><div class="port">:8000 vLLM</div><div class="desc"><b>Qwen3.6-35B-A3B (NVFP4)</b><span>дистилляция, паспорта документов И vision-OCR сканов — одна модель, отдельный VLM не понадобился. Контекст 262k</span></div></div>
       <div class="proc"><div class="port">:8001 vLLM</div><div class="desc"><b>Qwen3-Embedding-8B</b><span>эмбеддинги; нативные 4096 измерений режутся до 1536 (matryoshka) — HNSW-индекс pgvector не умеет &gt;2000</span></div></div>
       <div class="proc"><div class="port">:5001 docling</div><div class="desc"><b>docling-serve (GPU)</b><span>только для текстовых PDF — вытаскивает структуру заголовков; при недоступности фоллбэк на MarkItDown</span></div></div>
@@ -107,7 +107,7 @@
 
     <div class="host">
       <div class="host-title"><span>▣ КЛИЕНТЫ — Claude Code</span><span class="addr">токен на человека, отзыв одной командой</span></div>
-      <div class="proc"><div class="port">MCP</div><div class="desc"><b>claude mcp add openknowledge --transport http http://10.66.66.16:17000/mcp --header "Authorization: Bearer …"</b><span>выдача токена: okb token-create &lt;имя&gt; на сервере; отзыв: okb token-revoke</span></div></div>
+      <div class="proc"><div class="port">MCP</div><div class="desc"><b>claude mcp add openknowledge --transport http http://192.0.2.16:17000/mcp --header "Authorization: Bearer …"</b><span>выдача токена: okb token-create &lt;имя&gt; на сервере; отзыв: okb token-revoke</span></div></div>
     </div>
   </div>
 </section>
@@ -117,7 +117,7 @@
     <div class="eyebrow"><span class="n">02</span> · Offline-конвейер</div>
     <h2>Путь файла: из папки в базу, без участия человека</h2>
     <div class="flow">
-Nextcloud «ПЦФ 24-26» <b>→</b> <i>[rclone, 5 мин]</i> <b>→</b> зеркало на gx10-1 <b>→</b> <i>[ingest-таймер, 15 мин]</i><br>
+Nextcloud «ПЦФ 24-26» <b>→</b> <i>[rclone, 5 мин]</i> <b>→</b> зеркало на core-node <b>→</b> <i>[ingest-таймер, 15 мин]</i><br>
 &nbsp;&nbsp;<b>→</b> sha256 <span class="dim">(дубль? — только путь в source_objects, работы ноль)</span><br>
 &nbsp;&nbsp;<b>→</b> копия в raw store <span class="dim">(оригиналы неприкосновенны, всё производное пересчитываемо)</span><br>
 &nbsp;&nbsp;<b>→</b> job в очередь <span class="dim">(prio: readable 5 → scan 10 → image 20; inbox = 0)</span><br>
@@ -193,7 +193,7 @@ Nextcloud «ПЦФ 24-26» <b>→</b> <i>[rclone, 5 мин]</i> <b>→</b> зе�
       <tr><td><code>okb-inbox.timer</code></td><td>обход ~/kb-data/inbox (source=doc)</td><td>каждые 5 мин</td></tr>
       <tr><td><code>okb-postgres</code> (docker)</td><td>база</td><td>restart=unless-stopped</td></tr>
     </table>
-    <h3>Шпаргалка (ssh vpn-gx10-1, cd ~/openknowledge)</h3>
+    <h3>Шпаргалка (ssh vpn-core-node, cd ~/openknowledge)</h3>
 <pre>uv run okb status                <span class="c"># очередь + счётчик evidence</span>
 uv run okb search "..."          <span class="c"># поиск из CLI</span>
 uv run okb passport              <span class="c"># перештамповать паспорта (без ре-дистилляции)</span>

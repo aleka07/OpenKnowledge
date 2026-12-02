@@ -1,4 +1,4 @@
-"""Live-DB invariants of the search pipeline. Run on gx10-1: KB_IT=1 uv run pytest
+"""Live-DB invariants of the search pipeline. Run on core-node: KB_IT=1 uv run pytest
 
 These are the checks we otherwise did by hand after every batch.
 """

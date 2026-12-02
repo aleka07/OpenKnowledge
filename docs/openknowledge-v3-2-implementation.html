@@ -426,7 +426,7 @@ score(d) = rrf(d) · (0.7 + 0.3 · decay(d))
     </table>
 <pre><span class="c"># подключение члена команды:</span>
 claude mcp add openknowledge \
-  --transport http <span class="s">https://kb.digitalegiz.kz/mcp</span> \
+  --transport http <span class="s">https://kb.example.com/mcp</span> \
   --header <span class="s">"Authorization: Bearer kb_live_..."</span></pre>
     <ul class="plain">
       <li><strong>Маршрут:</strong> Claude Code → Caddy на Contabo :443 → WireGuard-туннель (серверный, команда не видит) → MCP :8080 на KB-сервере. При появлении public IP у KB-сервера Caddy переезжает, URL не меняется.</li>

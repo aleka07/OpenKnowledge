@@ -10,13 +10,13 @@ class Settings(BaseSettings):
     db_ro_dsn: str = "postgresql://okb_ro:okb_ro@127.0.0.1:15432/okb"
     data_dir: Path = Path("~/kb-data")
 
-    gen_url: str = "http://10.66.66.15:8000/v1"
+    gen_url: str = "http://127.0.0.1:8000/v1"
     gen_model: str = "nvidia/Qwen3.6-35B-A3B-NVFP4"
-    emb_url: str = "http://10.66.66.15:8001/v1"
+    emb_url: str = "http://127.0.0.1:8001/v1"
     emb_model: str = "Qwen/Qwen3-Embedding-8B"
     emb_dim: int = 1536
 
-    docling_url: str = "http://10.66.66.15:5001"
+    docling_url: str = "http://127.0.0.1:5001"
 
     concurrency: int = 16
 

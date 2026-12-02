@@ -4,7 +4,7 @@ Unit tests (no DB, no LLM, run anywhere):
 
     uv run pytest
 
-Full suite including live-DB invariants (run on gx10-1):
+Full suite including live-DB invariants (run on core-node):
 
     KB_IT=1 uv run pytest
 
